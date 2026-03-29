@@ -1,0 +1,171 @@
+<!-- ================= AUTUM REAL LOGIN SYSTEM ================= -->
+<!-- This includes REAL authentication with register + login -->
+
+<!-- ================= FRONTEND: auth.html ================= -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUTUM — Login</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0a0a0a;
+      font-family: Arial, sans-serif;
+      color: #fff;
+    }
+    .box {
+      width: 380px;
+      padding: 40px;
+      background: #111;
+      border: 1px solid #222;
+    }
+    h1 {
+      text-align: center;
+      letter-spacing: 3px;
+    }
+    input, select, button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      background: #000;
+      border: 1px solid #333;
+      color: #fff;
+    }
+    button {
+      background: #fff;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #ddd; }
+    .toggle {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 12px;
+      color: #aaa;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h1>AUTUM</h1>
+
+  <form id="form">
+    <input type="text" placeholder="Name" name="name" />
+    <input type="tel" placeholder="Phone" name="phone" required />
+    <input type="password" placeholder="Password" name="password" required />
+    <input type="date" name="dob" />
+    <select name="gender">
+      <option value="">Gender</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+    <button type="submit">REGISTER</button>
+  </form>
+
+  <div class="toggle" onclick="toggleMode()">Already have an account? Login</div>
+</div>
+
+<script>
+let isLogin = false;
+const form = document.getElementById('form');
+
+function toggleMode() {
+  isLogin = !isLogin;
+  form.innerHTML = isLogin ? `
+    <input type="tel" name="phone" placeholder="Phone" required />
+    <input type="password" name="password" placeholder="Password" required />
+    <button>LOGIN</button>
+  ` : `
+    <input type="text" name="name" placeholder="Name" />
+    <input type="tel" name="phone" placeholder="Phone" required />
+    <input type="password" name="password" placeholder="Password" required />
+    <input type="date" name="dob" />
+    <select name="gender">
+      <option value="">Gender</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+    <button>REGISTER</button>
+  `;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+
+  const endpoint = isLogin ? '/login' : '/register';
+  const res = await fetch(`http://localhost:3000${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+
+  const result = await res.json();
+  alert(result.message);
+});
+</script>
+
+</body>
+</html>
+
+
+<!-- ================= BACKEND: server.js ================= -->
+<!-- npm install express bcrypt cors jsonwebtoken -->
+<!-- Run: node server.js -->
+
+<!--
+const express = require('express');
+const bcrypt = require('bcrypt');
+const cors = require('cors');
+const fs = require('fs');
+const jwt = require('jsonwebtoken');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const USERS_FILE = 'users.json';
+const SECRET = 'AUTUM_SECRET';
+
+const loadUsers = () => fs.existsSync(USERS_FILE)
+  ? JSON.parse(fs.readFileSync(USERS_FILE)) : [];
+
+const saveUsers = (users) => fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
+
+app.post('/register', async (req, res) => {
+  const users = loadUsers();
+  if (users.find(u => u.phone === req.body.phone))
+    return res.json({ message: 'User already exists' });
+
+  const hashed = await bcrypt.hash(req.body.password, 10);
+  users.push({ ...req.body, password: hashed });
+  saveUsers(users);
+
+  res.json({ message: 'Registration successful' });
+});
+
+app.post('/login', async (req, res) => {
+  const users = loadUsers();
+  const user = users.find(u => u.phone === req.body.phone);
+  if (!user) return res.json({ message: 'User not found' });
+
+  const valid = await bcrypt.compare(req.body.password, user.password);
+  if (!valid) return res.json({ message: 'Invalid password' });
+
+  const token = jwt.sign({ phone: user.phone }, SECRET, { expiresIn: '1h' });
+  res.json({ message: 'Login successful', token });
+});
+
+app.listen(3000, () => console.log('Auth server running on http://localhost:3000'));
+-->
